@@ -1,2 +1,140 @@
-# -csce-5150-semester-project
-Efficient routes between two locations in a graph
+<!-- ABOUT THE PROJECT -->
+
+<a id="readme-top"></a>
+
+## About The Project
+
+# Pathfinding Algorithm Analysis
+
+The objective is to understand how graph size, structure, and edge weights affect algorithmic efficiency, correctness, and practical route selection. Applications include road navigation, delivery logistics, communication networks, and emergency response.
+
+## Project Goals
+
+1. **Implement shortest-path algorithms** – Design, implement, and explain Dijkstra, A*, and Bellman-Ford.
+2. **Compare equivalent routing queries** – Evaluate each algorithm using the same reachable source–destination pairs on each graph.
+3. **Analyze complexity** – Compare theoretical time and auxiliary-space complexity with observed behavior.
+4. **Benchmark performance** – Measure execution time, peak memory, explored vertices, path cost, and path optimality.
+5. **Visualize routes** – Display selected paths on road-network maps and interpret performance trade-offs.
+
+### Built With
+
+The presentation specifies GraphML road data and NetworkX for graph loading and validation. Python-based implementations and visualization are planned; the precise development environment and dependencies have not yet been finalized.
+
+* [![Python][Python.org]][Python-url]
+* [![Jupyter][Jupyter.org]][Jupyter-url]
+* [![Docker][Docker.com]][Docker-url]
+* [![NetworkX][NetworkX.org]][NetworkX-url]
+* [![OpenStreetMap][OSM.org]][OSM-url]
+
+## Design
+<img src="images/class_digram.svg" alt="Class Diagram" width="300" height="200">
+
+
+## Dataset: InstructOSM
+
+The proposed dataset is [HBNU-NLP/InstructOSM](https://huggingface.co/datasets/HBNU-NLP/InstructOSM), an OpenStreetMap-derived collection of road networks in **GraphML** format. The presentation identifies **12 graphs** across four cities and three graph scales.
+
+| City | Small (nodes / edges) | Medium (nodes / edges) | Large (nodes / edges) |
+| --- | ---: | ---: | ---: |
+| Seoul | 1,928 / 4,700 | 15,188 / 39,856 | 50,475 / 137,865 |
+| London | 2,451 / 5,054 | 14,595 / 33,012 | 50,301 / 117,618 |
+| New York | 1,755 / 3,577 | 14,847 / 34,248 | 50,306 / 122,668 |
+| Tokyo | 1,612 / 4,091 | 15,155 / 39,289 | 50,231 / 131,806 |
+
+Graph nodes represent intersections or locations; edges represent road connections. Planned attributes to inspect include node IDs, geographic coordinates (`x`, `y`), edge endpoints (`u`, `v`), road length (`length`), and optional road direction/type (`oneway`, `highway`). **Exact GraphML attribute names and graph statistics will be verified after downloading and loading the files.** Road length in meters will be used as the edge weight when available, preserving one-way restrictions.
+
+## Algorithms
+
+### Dijkstra's Algorithm
+
+Finds the minimum-cost path on graphs with **nonnegative edge weights**. Uses a min-priority queue, distance table, and parent map. Dijkstra provides a weighted shortest-path baseline for the road-network experiments.
+
+- **Time:** `O((n + m) log n)`
+- **Auxiliary space:** `O(n)`
+- **Limitation:** Cannot generally handle negative edge weights.
+
+### A* Search
+
+Uses `f(v) = g(v) + h(v)` to combine the cost from the source with an estimate of the remaining cost to the destination. The planned heuristic is a **verified geographic lower bound in meters**; if suitable coordinates or a valid bound are unavailable, use `h(v) = 0`.
+
+- **Time:** `O((n + m) log n)` under the presentation's consistent-heuristic and indexed-heap assumptions.
+- **Auxiliary space:** `O(n)` under those assumptions.
+- **Optimality:** A consistent heuristic preserves optimal shortest paths. An admissible but inconsistent heuristic requires reopening vertices and may lead to repeated expansions.
+- **Goal:** Evaluate whether goal-directed search reduces explored vertices relative to Dijkstra.
+
+### Bellman-Ford Algorithm
+
+Computes shortest-path distances from a source through repeated edge relaxation, for up to `n - 1` passes, with early termination when a pass produces no updates. An additional pass can detect a negative-weight cycle reachable from the source.
+
+- **Time:** `O(nm)`
+- **Auxiliary space:** `O(n)`
+- **Advantage:** Supports negative edge weights and detects reachable negative-weight cycles.
+- **Experiment note:** Real road lengths remain nonnegative; negative-weight cases will be tested separately using synthetic directed graphs.
+
+Here, `n` is the number of vertices and `m` is the number of edges. Auxiliary-space bounds exclude graph storage.
+
+## Algorithm Comparison
+
+| Characteristic | Dijkstra | A* | Bellman-Ford |
+| --- | --- | --- | --- |
+| Main structure | Min-heap | Min-heap + heuristic | Repeated edge passes |
+| Time complexity | `O((n + m) log n)` | `O((n + m) log n)`* | `O(nm)` |
+| Auxiliary space | `O(n)` | `O(n)`* | `O(n)` |
+| Supported edge weights | Nonnegative | Nonnegative | May be negative |
+| Optimality conditions | Nonnegative weights | Consistent heuristic* | No reachable negative-weight cycle affecting the result |
+
+A* bounds assume a consistent heuristic and indexed heap on a finite graph, as specified in the presentation.
+
+## Experimental Workflow
+
+The planned workflow is **generate/load → execute → measure/analyze → compare**, with iterative adjustments to experimental settings as needed.
+
+1. **Load and prepare graphs:** Download selected InstructOSM GraphML files, inspect their attributes, load them into NetworkX, and build adjacency lists. Measure graph-loading time separately.
+2. **Select queries:** Use the same reachable source–destination pairs across algorithms for each graph.
+3. **Execute algorithms:** Run Dijkstra, A*, and Bellman-Ford with consistent graph inputs and edge-weight definitions. Record algorithm-specific work such as A* expansions and Bellman-Ford passes/relaxations.
+4. **Measure performance:** Repeat trials and collect runtime, peak memory, distinct explored vertices, and path cost.
+5. **Validate correctness:** Check returned paths and costs against NetworkX shortest-path results under the applicable algorithm assumptions.
+6. **Compare graph scales:** Evaluate small, medium, and large road graphs. Conduct negative-weight Bellman-Ford tests separately on synthetic graphs.
+7. **Visualize findings:** Plot performance against graph size and visualize selected routes on city maps.
+
+**Comparison caveat:** Bellman-Ford computes source-to-all-vertices distances, while the A* experiment targets a single destination. Results will disclose this difference in work scope.
+
+## Evaluation Metrics
+
+| Metric | What It Measures | Planned Evaluation |
+| --- | --- | --- |
+| Execution Time | Time required to compute a path | Elapsed time in milliseconds |
+| Memory Utilization | Memory consumed during execution | Peak memory in MB |
+| Nodes Explored | Vertices processed during search | Count distinct expanded/processed vertices |
+| Path Cost | Total weight of returned path | Sum edge weights, in meters for road graphs |
+| Path Optimality | Whether the returned path is shortest | Compare against a verified optimal solution |
+
+The project combines **experimental benchmarking** with **Big-O complexity analysis** to explain observed scaling and correctness.
+
+## Research Hypotheses
+
+- **Dijkstra, A*, and Bellman-Ford** should return the same optimal path cost on valid nonnegative road-network queries, although equal-cost routes may differ.
+- **A*** is expected to explore fewer nodes than Dijkstra when a useful, valid heuristic is available; peak memory will also be measured.
+- **Bellman-Ford** is expected to scale least favorably as graph sizes increase from approximately 2,000 to 50,000 vertices.
+
+These are **hypotheses**, not measured results.
+
+## Contact
+
+[Larry Johnson](mailto:johnson.larry.l@gmail.com)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- MARKDOWN LINKS & IMAGES -->
+
+[Python-url]: https://python.org
+[Python.org]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
+[Jupyter-url]: https://jupyter.org
+[Jupyter.org]: https://img.shields.io/badge/Jupyter-F37626.svg?&style=for-the-badge&logo=Jupyter&logoColor=white
+[Docker-url]: https://www.docker.com/
+[Docker.com]: https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white
+[NetworkX-url]: https://networkx.org/
+[NetworkX.org]: https://img.shields.io/badge/NetworkX-2C5BB4?style=for-the-badge
+[OSM-url]: https://www.openstreetmap.org/
+[OSM.org]: https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white
+
