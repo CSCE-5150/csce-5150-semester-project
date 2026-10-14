@@ -27,7 +27,7 @@ The presentation specifies GraphML road data and NetworkX for graph loading and 
 * [![OpenStreetMap][OSM.org]][OSM-url]
 
 ## Design
-<img src="images/class_digram.svg" alt="Class Diagram" width="300" height="200">
+<img src="images/class_digram.svg" alt="Class Diagram" width="700" height="600">
 
 
 ## Dataset: InstructOSM
