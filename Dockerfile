@@ -3,7 +3,7 @@ FROM python:3.12.7-bookworm
 WORKDIR /app
 
 # Copy dependency definitions first for Docker layer caching
-COPY pyproject.toml poetry.lock environment.yml ./
+COPY pyproject.toml poetry.lock environment.yml bin/ ./
 
 # Install system dependencies
 RUN apt-get update && \
@@ -62,12 +62,12 @@ ENV POETRY_VIRTUALENVS_CREATE=false
 ENV VIRTUAL_ENV=/opt/conda_env
 ENV PATH="/opt/conda_env/bin:$PATH"
 
-RUN poetry config virtualenvs.create false \
-    && poetry install --no-interaction --no-ansi --no-root
+COPY bin/install_dependencies.sh /usr/local/bin/install_dependencies.sh
+RUN bash /usr/local/bin/install_dependencies.sh /app
 
 # Copy application files
 COPY . .
 
 EXPOSE 8888
 
-CMD ["sh", "start.sh"]
+CMD ["sh", "bin/start.sh"]
