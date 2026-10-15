@@ -26,6 +26,84 @@ The presentation specifies GraphML road data and NetworkX for graph loading and 
 * [![NetworkX][NetworkX.org]][NetworkX-url]
 * [![OpenStreetMap][OSM.org]][OSM-url]
 
+### Prerequisites
+
+Below is the list of software required to develop and run the application.
+
+1. Git
+
+   ```sh
+   brew install git
+   ```
+
+2. Docker Desktop
+
+   Install Docker Desktop for macOS:
+
+   [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/)
+
+   Verify Docker is installed:
+
+   ```sh
+   docker --version
+   docker compose version
+   ```
+
+
+### Installation
+
+Below are the steps for installing and setting up the application.
+
+1. Clone the repository
+
+   ```sh
+   git clone https://github.com/johnsonlarryl/csce-5150-semester-project
+   ```
+
+2. Change into the project directory
+
+   ```sh
+   cd csce-5150-semester-project
+   ```
+
+3. Build the Docker images
+
+   ```sh
+   docker compose build
+   ```
+
+4. Start the application
+
+   ```sh
+   docker compose up -d
+   ```
+
+5. Verify the containers are running
+
+   ```sh
+   docker compose ps
+   ```
+
+6. View application logs
+
+   ```sh
+   docker compose logs -f
+   ```
+   
+### Usage
+
+#### Jupyter Notebooks 
+
+Access notebooks locally at http://localhost:8888
+
+#### Running automated test cases
+
+```sh
+docker compose exec csce-5150-semester-project bash
+
+poetry run pytests
+```
+
 ## Design
 <img src="images/class_digram.svg" alt="Class Diagram" width="700" height="600">
 

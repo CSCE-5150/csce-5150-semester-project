@@ -1,30 +1,23 @@
 FROM python:3.12.7-bookworm
 
-# Set the working directory in the container
 WORKDIR /app
 
-COPY . /app
+# Copy dependency definitions first for Docker layer caching
+COPY pyproject.toml poetry.lock environment.yml ./
 
-# Install wget and other necessary system packages
-RUN apt-get update && apt-get install -y wget && \
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y wget curl && \
     apt-get clean && \
-    rm -rf /var/lib/apt/lists/* && \
-    apt-get install -y curl
+    rm -rf /var/lib/apt/lists/*
 
-# Install poetry
+# Install Poetry
 RUN curl -sSL https://install.python-poetry.org | python -
-ENV PATH="/app/.local/bin:$PATH"
-ENV VIRTUAL_ENV=/opt/venv
 
-RUN python -m venv /opt/venv
+# Make Poetry available
+ENV PATH="/root/.local/bin:$PATH"
+ENV PYTHONPATH="./:tests"
 
-ENV PATH="/root/.local/bin:/opt/venv/bin:$PATH"
-
-RUN poetry lock
-
-RUN poetry install --no-interaction --no-ansi --no-root
-
-# Download Miniconda installer script
 # Download the correct Miniconda installer for the container architecture
 RUN ARCH=$(uname -m) && \
     if [ "$ARCH" = "aarch64" ]; then \
@@ -38,12 +31,13 @@ RUN ARCH=$(uname -m) && \
         -O /miniconda.sh
 
 # Install Miniconda
-RUN bash /miniconda.sh -b -p /opt/conda
+RUN bash /miniconda.sh -b -p /opt/conda && \
+    rm /miniconda.sh
 
-# Add Conda to Path
-ENV PATH=/opt/conda/bin:$PATH
+# Add Conda to PATH
+ENV PATH="/opt/conda/bin:/root/.local/bin:$PATH"
 
-# Specify where to create the Conda environment
+# Conda environment location
 ENV CONDA_ENV_PATH=/opt/conda_env
 
 # Accept Anaconda Terms of Service
@@ -52,15 +46,27 @@ RUN conda tos accept --override-channels \
     conda tos accept --override-channels \
         --channel https://repo.anaconda.com/pkgs/r
 
-RUN conda create --prefix $CONDA_ENV_PATH python=3.12 -y
-
-# Make RUN commands use the new environment:
-SHELL ["conda", "run", "-p", "/opt/conda_env", "/bin/bash", "-c"]
-
-# Install packages from environment.yml into the existing Conda environment
-RUN conda env update \
+# Create Conda environment
+RUN conda env create \
     --prefix /opt/conda_env \
     --file environment.yml
+
+# Use the Conda environment
+ENV CONDA_PREFIX="/opt/conda_env"
+ENV PATH="/opt/conda_env/bin:/opt/conda/bin:/root/.local/bin:$PATH"
+
+# Tell Poetry to install directly into the active environment
+ENV POETRY_VIRTUALENVS_CREATE=false
+
+# Install Poetry dependencies into Conda environment
+ENV VIRTUAL_ENV=/opt/conda_env
+ENV PATH="/opt/conda_env/bin:$PATH"
+
+RUN poetry config virtualenvs.create false \
+    && poetry install --no-interaction --no-ansi --no-root
+
+# Copy application files
+COPY . .
 
 EXPOSE 8888
 
