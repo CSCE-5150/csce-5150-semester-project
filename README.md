@@ -103,7 +103,7 @@ docker compose exec csce-5150-semester-project bash
 
 poetry run pytests
 ```
-
+ 
 ## Design
 
 #### Class Diagram
