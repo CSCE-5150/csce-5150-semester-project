@@ -10,31 +10,19 @@ class PathfindingAlgorithm(ABC):
         self.graph = graph
 
     @abstractmethod
-    def find_shortest_path(
-        self,
-        source: int,
-        destination: int
-    ) -> PathResult:
+    def find_shortest_path(self, source: int, destination: int) -> PathResult:
         pass
 
 
 class AStar(PathfindingAlgorithm):
 
-    def find_shortest_path(
-        self,
-        source: int,
-        destination: int
-    ) -> PathResult:
+    def find_shortest_path(self, source: int, destination: int) -> PathResult:
         raise NotImplementedError
 
 
 class Dijkstra(PathfindingAlgorithm):
 
-    def find_shortest_path(
-        self,
-        source: int,
-        destination: int
-    ) -> PathResult:
+    def find_shortest_path(self, source: int, destination: int) -> PathResult:
         raise NotImplementedError
 
 
