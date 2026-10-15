@@ -28,11 +28,9 @@ class Dijkstra(PathfindingAlgorithm):
 
 class BellmanFord(PathfindingAlgorithm):
 
-    def find_shortest_path(
-        self,
-        source: int,
-        destination: int
-    ) -> PathResult:
+    def find_shortest_path(self,
+                          source: int,
+                          destination: int) -> PathResult:
         raise NotImplementedError
 
 
