@@ -106,10 +106,11 @@ poetry run pytests
 
 ## Design
 
-<div style="display: flex; flex-direction: column; gap: 0;">
-  <img src="images/class_digram.svg" alt="Class Diagram" width="700" height="600" style="display: block; margin: 0;">
-  <img src="images/sequence_digram.svg" alt="Sequence Diagram" width="700" height="600" style="display: block; margin: 0;">
-</div>
+#### Class Diagram
+<img src="images/class_digram.svg" alt="Class Diagram" width="700" height="600">
+
+#### Sequence Diagram
+<img src="images/sequence_digram.svg" alt="Sequence Diagram" width="700" height="600">
 
 ## Dataset: InstructOSM
 
