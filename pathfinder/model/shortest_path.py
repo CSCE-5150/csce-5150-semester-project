@@ -44,13 +44,11 @@ class MockPathfinding(PathfindingAlgorithm):
         destination: int
     ) -> PathResult:
 
-        return PathResult(
-            algorithm="MockPathfinding",
-            source=source,
-            destination=destination,
-            path=[source, destination],
-            total_distance=100.0,
-            execution_time_ms=1.5,
-            nodes_explored=2,
-            path_found=True
-        )
+        return PathResult(algorithm="MockPathfinding",
+                          source=source,
+                          destination=destination,
+                          path=[source, destination],
+                          total_distance=100.0,
+                          execution_time_ms=1.5,
+                          nodes_explored=2,
+                          path_found=True)
