@@ -108,6 +108,8 @@ poetry run pytests
 
 #### Class Diagram
 <img src="images/class_digram.svg" alt="Class Diagram" width="700" height="600">
+<br>
+<br>
 
 #### Sequence Diagram
 <img src="images/sequence_digram.svg" alt="Sequence Diagram" width="700" height="600">
