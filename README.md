@@ -205,7 +205,13 @@ These are **hypotheses**, not measured results.
 
 ## Contact
 
+[Dinh Cao Dat Nguyen](mailto:DatNguyen2@my.unt.edu)
 [Larry Johnson](mailto:johnson.larry.l@gmail.com)
+[Latha Saladi, Madhavi](MadhaviLathaSaladi@my.unt.edu)
+[Shreya Shah](mailto:ShreyaShah2@my.unt.edu)
+
+
+# TBD - Add group members
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
