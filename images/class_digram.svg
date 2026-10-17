@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590">
+<rect width="1120" height="590" fill="white"/>
+<rect x="20" y="15" width="530" height="214" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<path d="M20 54 H550" stroke="#64748b"/>
+<text x="285.0" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">NetworkXGraphDAO</text>
+<text x="32" y="74" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ REPO_ID: str</text>
+<text x="32" y="96" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ city: str</text>
+<text x="32" y="118" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ graph: nx.Graph</text>
+<path d="M20 131 L550 131" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<text x="32" y="148" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ __init__(city: str, filename: str | None, graph: nx.Graph | None)</text>
+<text x="32" y="170" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ list_graphs(city: str): list[str]</text>
+<text x="32" y="192" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">- _load_graph(filename: str): nx.MultiDiGraph</text>
+<text x="32" y="214" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ get_graph(): nx.Graph</text>
+<rect x="678" y="15" width="422" height="228" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<path d="M678 54 H1100" stroke="#64748b"/>
+<text x="889.0" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">PathResult «dataclass»</text>
+<text x="690" y="74" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ algorithm: str</text>
+<text x="690" y="96" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ source: int</text>
+<text x="690" y="118" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ destination: int</text>
+<text x="690" y="140" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ path: list[int]</text>
+<text x="690" y="162" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ total_distance: float</text>
+<text x="690" y="184" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ execution_time_ms: float</text>
+<text x="690" y="206" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ nodes_explored: int</text>
+<text x="690" y="228" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ path_found: bool</text>
+<rect x="323" y="282" width="475" height="126" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<path d="M323 321 H798" stroke="#64748b"/>
+<text x="560.5" y="307" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">PathfindingAlgorithm «abstract»</text>
+<text x="335" y="341" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ graph: nx.Graph</text>
+<path d="M323 354 L798 354" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<text x="335" y="371" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ __init__(graph: nx.Graph)</text>
+<text x="335" y="393" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ find_shortest_path(source: int, destination: int) → PathResult</text>
+<path d="M285 235 L285 314" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 5"/>
+<path d="M285 314 L323 314" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text x="205" y="263" font-family="Arial" font-size="12" fill="#475569">provides graph</text>
+<path d="M798 342 L904 342" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 5"/>
+<path d="M904 342 L904 259" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text x="822" y="330" font-family="Arial" font-size="12" fill="#475569">returns</text>
+<path d="M560 396 L560 427" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M551 427 L560 410 L569 427 Z" fill="white" stroke="#64748b" stroke-width="1.5"/>
+<path d="M560 427 L560 443" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M140 443 L980 443" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M140 443 L140 462" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M420 443 L420 462" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M700 443 L700 462" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<path d="M980 443 L980 462" fill="none" stroke="#64748b" stroke-width="1.7"/>
+<rect x="18" y="462" width="244" height="118" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<path d="M18 501 H262" stroke="#64748b"/>
+<text x="140.0" y="487" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">AStar</text>
+<text x="30" y="521" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ find_shortest_path(</text>
+<text x="30" y="543" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    source: int, destination: int</text>
+<text x="30" y="565" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    ) → PathResult</text>
+<rect x="298" y="462" width="244" height="118" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<path d="M298 501 H542" stroke="#64748b"/>
+<text x="420.0" y="487" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">Dijkstra</text>
+<text x="310" y="521" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ find_shortest_path(</text>
+<text x="310" y="543" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    source: int, destination: int</text>
+<text x="310" y="565" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    ) → PathResult</text>
+<rect x="578" y="462" width="244" height="118" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<path d="M578 501 H822" stroke="#64748b"/>
+<text x="700.0" y="487" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">BellmanFord</text>
+<text x="590" y="521" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ find_shortest_path(</text>
+<text x="590" y="543" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    source: int, destination: int</text>
+<text x="590" y="565" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    ) → PathResult</text>
+<rect x="858" y="462" width="244" height="118" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<path d="M858 501 H1102" stroke="#64748b"/>
+<text x="980.0" y="487" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">MockPathfinding</text>
+<text x="870" y="521" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">+ find_shortest_path(</text>
+<text x="870" y="543" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    source: int, destination: int</text>
+<text x="870" y="565" font-family="Arial,sans-serif" font-size="12.5" fill="#0f172a">    ) → PathResult</text>
+</svg>

@@ -1,0 +1,20 @@
+version: "3"
+
+services:
+  csce-5150-semester-project:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 8888:8888
+    volumes:
+      - ./:/app
+    networks:
+      - csce-5150-semester-project-net
+
+networks:
+  csce-5150-semester-project-net:
+    driver: bridge
+
+volumes:
+  pgdata:
