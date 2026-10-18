@@ -2,7 +2,7 @@ import pytest
 
 from pathfinder.model.shortest_path import (AStar, Dijkstra, BellmanFord, MockPathfinding, PathfindingAlgorithm)
 from pathfinder.data_model.map import PathResult
-
+from pathfinder.dao.map import NetworkXGraphDAO
 
 def test_mock_pathfinding(graph):
 
@@ -28,9 +28,39 @@ def test_astar(graph):
     pass
 
 
-@pytest.mark.skip(reason="Dijkstra not implemented")
-def test_dijkstra(graph):
-    pass
+def test_dijkstra(dao):
+    """Dijkstra matches NetworkX on every real NYC graph (small, medium and large)."""
+    import math
+    import random
+    import networkx as nx
+
+    filenames = dao.list_graphs("new_york")
+    assert filenames, "no GraphML files found for new_york"
+    rng = random.Random(0)
+
+    for filename in filenames:
+        graph = NetworkXGraphDAO(city="new_york", filename=filename).get_graph()
+        algorithm = Dijkstra(graph)
+        nodes = list(graph.nodes)
+
+        reachable_checked = 0
+        while reachable_checked < 5:
+            source, destination = rng.choice(nodes), rng.choice(nodes)
+            result = algorithm.find_shortest_path(source, destination)
+
+            if not nx.has_path(graph, source, destination):
+                assert result.path_found is False
+                assert math.isinf(result.total_distance)
+                continue
+
+            expected = nx.dijkstra_path_length(graph, source, destination, weight="length")
+            assert isinstance(result, PathResult)
+            assert result.path_found, filename
+            assert result.path[0] == source and result.path[-1] == destination
+            assert result.total_distance == pytest.approx(expected, rel=1e-8, abs=1e-6), filename
+            assert all(graph.has_edge(u, v) for u, v in zip(result.path, result.path[1:])), filename
+            assert 1 <= result.nodes_explored <= graph.number_of_nodes()
+            reachable_checked += 1
 
 
 @pytest.mark.skip(reason="Bellman-Ford not implemented")
