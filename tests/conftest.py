@@ -7,7 +7,7 @@ def dao():
     # Keep offline algorithm tests independent of downloads and mapping packages.
     from pathfinder.dao.map import NetworkXGraphDAO
 
-    return NetworkXGraphDAO(city="new_york")
+    return NetworkXGraphDAO(city="canal_street")
 
 
 @pytest.fixture(scope="session")
