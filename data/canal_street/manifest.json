@@ -1,0 +1,43 @@
+{
+  "dataset": "HBNU-NLP/InstructOSM",
+  "revision": "9b0548fc99a53ce509e4458748c2246ae8884fe4",
+  "source_file": "maps/new_york/small/graph.graphml",
+  "source_url": "https://huggingface.co/datasets/HBNU-NLP/InstructOSM/resolve/9b0548fc99a53ce509e4458748c2246ae8884fe4/maps/new_york/small/graph.graphml",
+  "source_sha256": "ba58a18e52996d14e551eb4d23254107754f34a1ac175e0d22198775c71b29f6",
+  "source_nodes": 1755,
+  "source_edges": 3577,
+  "seed_node": "5706569898",
+  "center_lon_lat": [
+    -74.0005519,
+    40.7184492
+  ],
+  "radius_m": 250,
+  "selection": "Induced graph within radius, then seed strongly connected component; original directed edges and parallel edges preserved",
+  "nodes": 23,
+  "directed_edges": 39,
+  "unique_directed_pairs": 39,
+  "street_names": [
+    "Baxter Street",
+    "Broadway",
+    "Canal Street",
+    "Centre Street",
+    "Crosby Street",
+    "Grand Street",
+    "Hester Street",
+    "Howard Street",
+    "Lafayette Street",
+    "Mulberry Street",
+    "Walker Street"
+  ],
+  "weight": "length in meters; original weight/travel-time fields retained in GraphML but not used",
+  "attribution": "\u00a9 OpenStreetMap contributors; InstructOSM / HBNU-NLP",
+  "license": "ODbL 1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "checks": "All endpoints present; weights finite/nonnegative; all directed pairs reachable; query distances verified by Dijkstra and Bellman-Ford",
+  "files_sha256": {
+    "edges.csv": "0ce08f7df23a4d0cd11af9ba85fe0fc7dafafb062e4c5f28fb609d3576f25d13",
+    "nodes.csv": "e63e87b1de4e67463528f6cbf70e00c01d401f9a18b52df0c2b77e3ad7d787c6",
+    "queries.csv": "06d0be8b8e3301331a94b15fed4ecfb7036c2ddd933ea3914f2b9bbdec26cecb",
+    "streets.graphml": "0f9ce2d12affe0b42b71b73c820f5b7984a3b3e1aa7831c7e5695bdd1baeba9c"
+  }
+}
