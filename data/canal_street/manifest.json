@@ -35,9 +35,9 @@
   "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
   "checks": "All endpoints present; weights finite/nonnegative; all directed pairs reachable; query distances verified by Dijkstra and Bellman-Ford",
   "files_sha256": {
-    "edges.csv": "0ce08f7df23a4d0cd11af9ba85fe0fc7dafafb062e4c5f28fb609d3576f25d13",
-    "nodes.csv": "e63e87b1de4e67463528f6cbf70e00c01d401f9a18b52df0c2b77e3ad7d787c6",
-    "queries.csv": "06d0be8b8e3301331a94b15fed4ecfb7036c2ddd933ea3914f2b9bbdec26cecb",
+    "edges.csv": "a9d4b9904ff3505c33774e3f91b94991dffbf2524d57cd8b6ef75b4bea67aeec",
+    "nodes.csv": "c0cfe56f21c649434ca8f552ae0da82b984bc99c889d54307139e7fa0d35afce",
+    "queries.csv": "1a09d8cc4e33fcd260ef35dc4395a6e156e7436e45daff5f1065b0e2278257d7",
     "streets.graphml": "0f9ce2d12affe0b42b71b73c820f5b7984a3b3e1aa7831c7e5695bdd1baeba9c"
   }
 }
