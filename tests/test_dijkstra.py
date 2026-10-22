@@ -1,11 +1,11 @@
-"""Unit tests for Dijkstra.
-
-These tests use small hand-built graphs and synthetic road-like graphs, so they
-run offline in a couple of seconds. The test against the real InstructOSM data
-is ``test_dijkstra`` in ``test_shortest_path.py`` (needs Hugging Face access).
+"""Dijkstra tests: hand-built edge cases, synthetic road-like graphs, the shared
+Canal Street queries (offline), and an opt-in check on the full NYC graphs.
 """
+import csv
 import math
+import os
 import random
+from pathlib import Path
 
 import networkx as nx
 import pytest
@@ -189,6 +189,28 @@ def test_rejects_nan_weight(small_graph):
         Dijkstra(small_graph)
 
 
+# Same invalid lengths that Bellman-Ford rejects (see test_bellman_ford.py).
+@pytest.mark.parametrize(
+    "bad_length",
+    [None, "bad", float("inf"), float("-inf"), True, False],
+    ids=["None", "non-numeric-string", "inf", "-inf", "True", "False"],
+)
+def test_rejects_same_invalid_lengths_as_bellman_ford(small_graph, bad_length):
+    small_graph.add_edge(5, 6, length=bad_length)
+    with pytest.raises(ValueError, match="length"):
+        Dijkstra(small_graph)
+
+
+def test_accepts_numeric_string_lengths():
+    # nx.read_graphml (without OSMnx) loads lengths as strings like "51.39".
+    g = nx.DiGraph()
+    g.add_edge(0, 1, length="2.5")
+    g.add_edge(1, 2, length="0")
+    result = Dijkstra(g).find_shortest_path(0, 2)
+    assert result.path == [0, 1, 2]
+    assert result.total_distance == 2.5
+
+
 # ---------------------------------------------------------------------------
 # Other graph types
 # ---------------------------------------------------------------------------
@@ -242,3 +264,79 @@ def test_matches_networkx_on_random_sparse_digraphs():
         algorithm = Dijkstra(g)
         for _ in range(10):
             assert_matches_networkx(g, algorithm, rng.randrange(60), rng.randrange(60))
+
+
+# ---------------------------------------------------------------------------
+# Shared Canal Street dataset (data/canal_street) and optional full NYC graphs
+# ---------------------------------------------------------------------------
+
+CANAL_STREET_DIR = Path(__file__).resolve().parents[1] / "data" / "canal_street"
+
+
+def _canal_street_queries():
+    if not CANAL_STREET_DIR.is_dir():
+        return []
+    with (CANAL_STREET_DIR / "queries.csv").open(newline="") as file:
+        return list(csv.DictReader(file))
+
+
+@pytest.mark.skipif(not CANAL_STREET_DIR.is_dir(), reason="data/canal_street not present")
+@pytest.mark.parametrize("query", _canal_street_queries(), ids=lambda q: "team-query-" + q["query_id"])
+def test_dijkstra_matches_shared_canal_street_query(query):
+    """Dijkstra returns the expected optimal route for each shared Canal Street query (offline)."""
+    graph = nx.read_graphml(
+        CANAL_STREET_DIR / "streets.graphml", node_type=int, force_multigraph=True
+    )
+    source, destination = int(query["source"]), int(query["target"])
+
+    result = Dijkstra(graph).find_shortest_path(source, destination)
+
+    assert isinstance(result, PathResult)
+    assert result.algorithm == "Dijkstra"
+    assert result.path_found is True
+    assert result.path[0] == source and result.path[-1] == destination
+    assert all(graph.has_edge(u, v) for u, v in zip(result.path, result.path[1:]))
+    assert result.total_distance == pytest.approx(float(query["expected_min_distance_m"]))
+    # GraphML lengths load as strings here, so give NetworkX the cheapest parallel edge as a float.
+    assert result.total_distance == pytest.approx(
+        nx.dijkstra_path_length(
+            graph, source, destination,
+            weight=lambda u, v, d: min(float(e["length"]) for e in d.values()),
+        )
+    )
+    assert 1 <= result.nodes_explored <= graph.number_of_nodes()
+
+
+@pytest.mark.skipif(
+    not os.getenv("PATHFINDER_RUN_NYC"),
+    reason="Set PATHFINDER_RUN_NYC=1 to check Dijkstra on the full NYC small/medium/large graphs",
+)
+def test_dijkstra_new_york_all_sizes():
+    """Optional: Dijkstra matches NetworkX on every NYC graph size (downloads from Hugging Face)."""
+    from pathfinder.dao.map import NetworkXGraphDAO
+
+    lister = NetworkXGraphDAO(graph=nx.MultiDiGraph())  # empty graph: list files without loading one
+    filenames = lister.list_graphs("new_york")
+    assert filenames, "no GraphML files found for new_york"
+    rng = random.Random(0)
+
+    for filename in filenames:
+        graph = NetworkXGraphDAO(city="new_york", filename=filename).get_graph()
+        algorithm = Dijkstra(graph)
+        nodes = list(graph.nodes)
+
+        reachable_checked = 0
+        while reachable_checked < 5:
+            source, destination = rng.choice(nodes), rng.choice(nodes)
+            result = algorithm.find_shortest_path(source, destination)
+
+            if not nx.has_path(graph, source, destination):
+                assert result.path_found is False
+                assert math.isinf(result.total_distance)
+                continue
+
+            expected = nx.dijkstra_path_length(graph, source, destination, weight="length")
+            assert result.path_found, filename
+            assert result.total_distance == pytest.approx(expected, rel=1e-8, abs=1e-6), filename
+            assert all(graph.has_edge(u, v) for u, v in zip(result.path, result.path[1:])), filename
+            reachable_checked += 1

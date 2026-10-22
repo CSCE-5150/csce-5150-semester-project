@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
-import math
-from time import perf_counter
-import networkx as nx
 import heapq
 import math
 import time
+from time import perf_counter
+
+import networkx as nx
 
 from pathfinder.data_model.map import PathResult
 
@@ -46,9 +46,19 @@ class Dijkstra(PathfindingAlgorithm):
                 for attrs in edge_attrs:
                     if weight not in attrs:
                         raise ValueError(f"Edge ({u}, {v}) has no '{weight}' attribute")
-                    w = float(attrs[weight])
+                    raw = attrs[weight]
+                    if raw is None or isinstance(raw, bool):
+                        raise ValueError(f"Edge ({u}, {v}) needs a numeric '{weight}', got {raw!r}")
+                    try:
+                        w = float(raw)
+                    except (TypeError, ValueError) as exc:
+                        raise ValueError(
+                            f"Edge ({u}, {v}) needs a numeric '{weight}', got {raw!r}"
+                        ) from exc
                     if math.isnan(w):
                         raise ValueError(f"Edge ({u}, {v}) has a NaN '{weight}'")
+                    if math.isinf(w):
+                        raise ValueError(f"Edge ({u}, {v}) has an infinite '{weight}'")
                     if w < 0:
                         raise ValueError(
                             f"Edge ({u}, {v}) has negative weight {w}; Dijkstra requires "
