@@ -1,0 +1,3 @@
+# Keep checksummed dataset files identical across Git checkouts.
+/data/canal_street/*.csv text eol=lf
+/data/canal_street/*.graphml text eol=lf

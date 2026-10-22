@@ -1,10 +1,16 @@
 import pytest
+import networkx as nx
 
-from pathfinder.model.shortest_path import (AStar, Dijkstra, BellmanFord, MockPathfinding, PathfindingAlgorithm)
+from pathfinder.model.shortest_path import (
+    BellmanFord,
+    MockPathfinding,
+    PathfindingAlgorithm,
+)
 from pathfinder.data_model.map import PathResult
 from pathfinder.dao.map import NetworkXGraphDAO
 
-def test_mock_pathfinding(graph):
+def test_mock_pathfinding():
+    graph = nx.path_graph(2)
 
     source, destination = list(graph.nodes)[:2]
 
@@ -63,6 +69,11 @@ def test_dijkstra(dao):
             reachable_checked += 1
 
 
-@pytest.mark.skip(reason="Bellman-Ford not implemented")
-def test_bellman_ford(graph):
-    pass
+def test_bellman_ford():
+    graph = nx.DiGraph()
+    graph.add_weighted_edges_from([(0, 1, 10), (0, 2, 3), (2, 1, 4)], weight="length")
+    result = BellmanFord(graph).find_shortest_path(0, 1)
+    assert isinstance(result, PathResult)
+    assert result.path == [0, 2, 1]
+    assert result.total_distance == 7
+    assert result.path_found

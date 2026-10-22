@@ -1,4 +1,6 @@
 from abc import ABC, abstractmethod
+import math
+from time import perf_counter
 import networkx as nx
 import heapq
 import math
@@ -109,11 +111,89 @@ class Dijkstra(PathfindingAlgorithm):
 
 
 class BellmanFord(PathfindingAlgorithm):
+    """Edge-pass Bellman-Ford for finite, nonnegative road lengths in meters.
 
-    def find_shortest_path(self,
-                          source: int,
-                          destination: int) -> PathResult:
-        raise NotImplementedError
+    Graph, DiGraph, MultiGraph and MultiDiGraph inputs are supported. Each
+    parallel edge is considered, and directed adjacency preserves one-way roads.
+    No edge-list copy is made: auxiliary storage is O(n). Distances are computed
+    from the source to all reachable nodes before reconstructing one target path.
+    """
+
+    def find_shortest_path(self, source: int, destination: int) -> PathResult:
+        started = perf_counter()
+        graph = self.graph
+        for node in (source, destination):
+            if node not in graph:
+                raise nx.NodeNotFound(f"Node {node!r} is not in the graph")
+
+        # Do not silently use NetworkX's default weight of 1 for missing lengths.
+        for u, v, data in graph.edges(data=True):
+            try:
+                length = float(data["length"])
+            except (KeyError, TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    f"Road {u!r} -> {v!r} needs a numeric 'length' in meters"
+                ) from exc
+            if (
+                isinstance(data["length"], bool)
+                or not math.isfinite(length)
+                or length < 0
+            ):
+                raise ValueError(
+                    f"Road {u!r} -> {v!r} needs a finite nonnegative 'length'"
+                )
+
+        distances = dict.fromkeys(graph, math.inf)
+        distances[source] = 0.0
+        parents = {}
+        explored = set()
+        multigraph = graph.is_multigraph()
+
+        if source == destination:
+            explored.add(source)
+        else:
+            for _ in range(len(graph) - 1):
+                changed = False
+                for u, neighbors in graph.adj.items():
+                    if math.isinf(distances[u]):
+                        continue
+                    # Count each reachable processed vertex once, including sinks.
+                    explored.add(u)
+                    for v, edge_data in neighbors.items():
+                        roads = edge_data.values() if multigraph else (edge_data,)
+                        for road in roads:
+                            candidate = distances[u] + float(road["length"])
+                            if not math.isfinite(candidate):
+                                raise OverflowError(
+                                    "Accumulated road distance exceeds float range"
+                                )
+                            if candidate < distances[v]:
+                                distances[v] = candidate
+                                parents[v] = u
+                                changed = True
+                if not changed:
+                    break
+
+        path = []
+        found = not math.isinf(distances[destination])
+        if found:
+            node = destination
+            path.append(node)
+            while node != source:
+                node = parents[node]
+                path.append(node)
+            path.reverse()
+
+        return PathResult(
+            algorithm="BellmanFord",
+            source=source,
+            destination=destination,
+            path=path,
+            total_distance=distances[destination],
+            execution_time_ms=(perf_counter() - started) * 1000,
+            nodes_explored=len(explored),
+            path_found=found,
+        )
 
 
 class MockPathfinding(PathfindingAlgorithm):
