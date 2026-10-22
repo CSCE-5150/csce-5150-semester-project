@@ -101,7 +101,7 @@ Access notebooks locally at http://localhost:8888
 ```sh
 docker compose exec csce-5150-semester-project bash
 
-poetry run pytests
+poetry run pytest
 ```
  
 ## Design
@@ -147,6 +147,73 @@ Uses `f(v) = g(v) + h(v)` to combine the cost from the source with an estimate o
 - **Goal:** Evaluate whether goal-directed search reduces explored vertices relative to Dijkstra.
 
 ### Bellman-Ford Algorithm
+
+#### Run the road-graph implementation
+
+`BellmanFord(graph).find_shortest_path(source, destination)` is implemented in
+`pathfinder/model/shortest_path.py` and returns the shared `PathResult`.
+The current implementation accepts finite, nonnegative `length` values in meters,
+preserves directed roads, and considers parallel road edges. Missing or invalid
+lengths raise `ValueError`; missing endpoints raise `networkx.NodeNotFound`.
+An unreachable destination returns an empty path, infinite distance, and
+`path_found=False`. The graph is not modified.
+
+The notebook `notebooks/pathfinding_test_harness.ipynb` now uses the **fixed Canal
+Street team extract** in `data/canal_street`: 23 nodes and 39 directed roads. The
+original packaged GraphML, CSV files, offline map, attribution, and pinned manifest
+are retained unchanged. File checksums are verified before the notebook loads the
+graph through `NetworkXGraphDAO(graph=...)`. No dataset download or random route
+selection is needed for the team experiment.
+
+Select the project's Python environment as the notebook kernel and run the cells
+in order with `ENVIRONMENT = "local"`. Set `QUERY_ID` to 1, 2, or 3 to change the
+main route plot. The final section runs all three pairs from `queries.csv` five
+times and displays paths, distances, median runtime, peak traced Python allocations,
+explored nodes, and correctness. Loading is outside the measured search; timing
+includes memory tracing overhead. Saved outputs are cleared to avoid stale results.
+
+| Team query | Source | Destination | Reference distance (m) |
+| --- | --- | --- | ---: |
+| 1 | 5706569898 | 42445489 | 518.522233 |
+| 2 | 42445489 | 5706569898 | 218.070110 |
+| 3 | 42428428 | 42445489 | 722.143711 |
+
+Road directions and `length` in meters are preserved. GraphML node IDs are loaded
+as integers and CSV query IDs are converted to match. The graph's known
+longitude/latitude coordinates use EPSG:4326 for plotting. These distances are
+optimal **inside the extract**, not necessarily in the full city network. This
+small fixed dataset supports a shared correctness demonstration; larger datasets
+would still be needed for claims about scaling.
+
+Dataset source: InstructOSM / HBNU-NLP, © OpenStreetMap contributors, ODbL 1.0.
+See `data/canal_street/manifest.json` and the supplied dataset README for provenance.
+
+`nodes_explored` counts distinct reachable vertices processed during relaxation
+(including sinks), rather than counting the same vertex again on every pass.
+Execution time includes input validation, distance initialization, relaxation,
+and route reconstruction. Peak traced Python memory is measured by the notebook,
+not stored in `PathResult`, and does not include all native allocations.
+
+Run the offline correctness tests from the project root:
+
+```sh
+poetry run pytest -q
+```
+
+The dataset files are committed separately by the dataset teammate. Place the
+package's files under `data/canal_street` before running the notebook. Until that
+folder is present, dataset-specific tests skip and algorithm unit tests still run.
+
+The Canal Street checks run offline with the normal test suite. An additional,
+optional integration test for the larger original graph downloads/caches one public GraphML file:
+
+```sh
+PATHFINDER_GRAPHML_FILENAME=maps/new_york/small/graph.graphml poetry run pytest tests/test_bellman_ford.py::test_instructosm_road_graph -q
+```
+
+With a local virtual environment, replace `poetry run` with `.venv/bin/python -m`.
+
+#### Algorithm background
 
 Computes shortest-path distances from a source through repeated edge relaxation, for up to `n - 1` passes, with early termination when a pass produces no updates. An additional pass can detect a negative-weight cycle reachable from the source.
 
