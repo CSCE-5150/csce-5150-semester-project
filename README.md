@@ -278,8 +278,6 @@ These are **hypotheses**, not measured results.
 [Shreya Shah](mailto:ShreyaShah2@my.unt.edu)
 
 
-# TBD - Add group members
-
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->

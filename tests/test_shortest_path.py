@@ -2,6 +2,7 @@ import pytest
 import networkx as nx
 
 from pathfinder.model.shortest_path import (
+    AStar,
     BellmanFord,
     Dijkstra,
     MockPathfinding,
@@ -30,9 +31,14 @@ def test_mock_pathfinding():
     assert result.path_found is True
 
 
-@pytest.mark.skip(reason="A* not implemented")
-def test_astar(graph):
-    pass
+def test_astar():
+    graph = nx.DiGraph()
+    graph.add_weighted_edges_from([(0, 1, 10), (0, 2, 3), (2, 1, 4)], weight="length")
+    result = AStar(graph).find_shortest_path(0, 1)
+    assert isinstance(result, PathResult)
+    assert result.path == [0, 2, 1]
+    assert result.total_distance == 7
+    assert result.path_found
 
 
 def test_dijkstra():
