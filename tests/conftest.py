@@ -11,7 +11,7 @@ from pathfinder.model.shortest_path import AStar
 
 @pytest.fixture(scope="session")
 def dao():
-    data_dir = Path("data/canal_street")
+    data_dir = Path(__file__).resolve().parents[1] / "data" / "new_york_medium"
 
     manifest = json.loads(
         (data_dir / "manifest.json").read_text()
@@ -24,7 +24,7 @@ def dao():
 
         if actual_hash != expected_hash:
             raise ValueError(
-                f"Team dataset checksum mismatch: {filename}"
+                f"New York dataset checksum mismatch: {filename}"
             )
 
     graph = ox.load_graphml(
@@ -35,9 +35,11 @@ def dao():
     graph.graph["crs"] = "EPSG:4326"
 
     assert graph.is_directed()
+    assert graph.is_multigraph()
     assert graph.number_of_nodes() == manifest["nodes"]
     assert graph.number_of_edges() == manifest["directed_edges"]
-    assert nx.is_strongly_connected(graph)
+    largest_component = max(nx.strongly_connected_components(graph), key=len)
+    assert len(largest_component) >= manifest["largest_strong_component_nodes"]
 
     return NetworkXGraphDAO(graph=graph)
 

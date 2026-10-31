@@ -1,0 +1,27 @@
+{
+  "dataset": "HBNU-NLP/InstructOSM",
+  "revision": "9b0548fc99a53ce509e4458748c2246ae8884fe4",
+  "source_file": "maps/new_york/medium/graph.graphml",
+  "source_url": "https://huggingface.co/datasets/HBNU-NLP/InstructOSM/resolve/9b0548fc99a53ce509e4458748c2246ae8884fe4/maps/new_york/medium/graph.graphml",
+  "source_sha256": "4cf0680bcce4518c0e96e8edc2f71134d2f416ca012417c38b317921896b687b",
+  "source_bytes": 25751592,
+  "nodes": 14847,
+  "directed_edges": 34248,
+  "largest_strong_component_nodes": 14719,
+  "bounds_lon_lat": [
+    -74.1072027,
+    40.636046,
+    -73.904738,
+    40.789529
+  ],
+  "selection": "Pinned medium-scale New York road graph; bounded coverage across much of Manhattan, Brooklyn, and western Queens.",
+  "weight": "length in meters; original OSMnx edge attributes retained",
+  "attribution": "© OpenStreetMap contributors; InstructOSM / HBNU-NLP",
+  "license": "ODbL 1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "checks": "Graph directionality, counts, largest strongly connected component, query routes, and finite nonnegative road lengths validated.",
+  "files_sha256": {
+    "queries.csv": "1a09d8cc4e33fcd260ef35dc4395a6e156e7436e45daff5f1065b0e2278257d7",
+    "streets.graphml": "4cf0680bcce4518c0e96e8edc2f71134d2f416ca012417c38b317921896b687b"
+  }
+}
