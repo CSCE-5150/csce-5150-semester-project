@@ -158,22 +158,19 @@ lengths raise `ValueError`; missing endpoints raise `networkx.NodeNotFound`.
 An unreachable destination returns an empty path, infinite distance, and
 `path_found=False`. The graph is not modified.
 
-The project uses one pinned, medium-scale New York OSM graph in
-`data/new_york_medium`: 14,847 nodes and 34,248 directed roads. It covers a
-bounded area across much of Manhattan, Brooklyn, and western Queens—larger than
-the initial Canal Street extract, but not the full city. The GraphML, shared
-route queries, attribution, and pinned manifest are committed together, so
-tests and the notebook run without downloading a graph.
+The notebook `notebooks/pathfinding_test_harness.ipynb` now uses the **fixed Canal
+Street team extract** in `data/canal_street`: 23 nodes and 39 directed roads. The
+original packaged GraphML, CSV files, offline map, attribution, and pinned manifest
+are retained unchanged. File checksums are verified before the notebook loads the
+graph through `NetworkXGraphDAO(graph=...)`. No dataset download or random route
+selection is needed for the team experiment.
 
 Select the project's Python environment as the notebook kernel and run the cells
 in order with `ENVIRONMENT = "local"`. Set `QUERY_ID` to 1, 2, or 3 to change the
 main route plot. The final section runs all three pairs from `queries.csv` five
-times with Dijkstra and displays paths, distances, median runtime, peak traced
-Python allocations, explored nodes, and correctness. Bellman-Ford remains
-available for unit tests, but its `O(VE)` cost is unsuitable for repeated runs
-on this expanded graph. Loading is outside the measured search; timing includes
-memory tracing overhead. Saved notebook outputs are cleared when the dataset
-changes so reruns display results for the current graph.
+times and displays paths, distances, median runtime, peak traced Python allocations,
+explored nodes, and correctness. Loading is outside the measured search; timing
+includes memory tracing overhead. Saved outputs are cleared to avoid stale results.
 
 | Team query | Source | Destination | Reference distance (m) |
 | --- | --- | --- | ---: |
@@ -182,16 +179,40 @@ changes so reruns display results for the current graph.
 | 3 | 42428428 | 42445489 | 722.143711 |
 
 Road directions and `length` in meters are preserved. GraphML node IDs are loaded
-as integers and CSV query IDs are converted to match. Longitude/latitude
-coordinates use EPSG:4326 for plotting. Query distances are optimal in this
-pinned graph and are not claims about the full NYC road network.
+as integers and CSV query IDs are converted to match. The graph's known
+longitude/latitude coordinates use EPSG:4326 for plotting. These distances are
+optimal **inside the extract**, not necessarily in the full city network. This
+small fixed dataset supports a shared correctness demonstration; larger datasets
+would still be needed for claims about scaling.
 
 Dataset source: InstructOSM / HBNU-NLP, © OpenStreetMap contributors, ODbL 1.0.
-See `data/new_york_medium/manifest.json` for provenance and checksums.
+See `data/canal_street/manifest.json` and the supplied dataset README for provenance.
 
-`nodes_explored` is reported by each algorithm and may count different search
-work. Execution time includes that implementation's input validation, search,
-and result construction. Peak traced Python memory is measured by the notebook,
+### Separate expanded New York experiment
+
+The expanded, bounded New York road graph is a separate dataset for broader
+route experiments and future NYC DOT integration. It does not replace or alter
+the Canal Street dataset, its tests, or its notebook. Its graph and route inputs
+are stored under `data/new_york_medium/`, with provenance and checksums in that
+directory's manifest.
+
+Use the separate notebook
+[`notebooks/new_york_medium_pathfinding_harness.ipynb`](notebooks/new_york_medium_pathfinding_harness.ipynb)
+and test file `tests/test_new_york_dataset.py` for this graph. The notebook
+defaults to query 3, a 1.20-mile route across Walker Street, Centre Street,
+Cleveland Place, Lafayette Street, Astor Place, and 4th Avenue. It plots the
+route on the road-network graph without a real-world map background.
+
+Run its offline dataset checks with:
+
+```sh
+poetry run pytest tests/test_new_york_dataset.py -q
+```
+
+`nodes_explored` counts distinct reachable vertices processed during relaxation
+(including sinks), rather than counting the same vertex again on every pass.
+Execution time includes input validation, distance initialization, relaxation,
+and route reconstruction. Peak traced Python memory is measured by the notebook,
 not stored in `PathResult`, and does not include all native allocations.
 
 Run the offline correctness tests from the project root:
@@ -200,10 +221,18 @@ Run the offline correctness tests from the project root:
 poetry run pytest -q
 ```
 
-The expanded graph and its integration checks are committed locally, so the
-dataset-specific tests run with the normal test suite and require no network
-access. This is OSM road-network data only; NYC DOT speed observations and
-traffic-link matching can be added as a later step.
+The dataset files are committed separately by the dataset teammate. Place the
+package's files under `data/canal_street` before running the notebook. Until that
+folder is present, dataset-specific tests skip and algorithm unit tests still run.
+
+The Canal Street checks run offline with the normal test suite. An additional,
+optional integration test for the larger original graph downloads/caches one public GraphML file:
+
+```sh
+PATHFINDER_GRAPHML_FILENAME=maps/new_york/small/graph.graphml poetry run pytest tests/test_bellman_ford.py::test_instructosm_road_graph -q
+```
+
+With a local virtual environment, replace `poetry run` with `.venv/bin/python -m`.
 
 #### Algorithm background
 

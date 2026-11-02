@@ -21,6 +21,7 @@ class NetworkXGraphDAO:
         if graph is not None:
             self.graph = graph
         else:
+            # Optional expanded New York support; defaults preserve the original loader behavior.
             if filename is not None and scale is not None:
                 raise ValueError("Specify either filename or scale, not both")
 

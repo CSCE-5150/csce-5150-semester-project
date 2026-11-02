@@ -1,8 +1,9 @@
 """Dijkstra tests: hand-built edge cases, synthetic road-like graphs, the shared
-expanded New York queries (offline).
+Canal Street queries (offline), and an opt-in check on the full NYC graphs.
 """
 import csv
 import math
+import os
 import random
 from pathlib import Path
 
@@ -266,22 +267,25 @@ def test_matches_networkx_on_random_sparse_digraphs():
 
 
 # ---------------------------------------------------------------------------
-# Shared expanded New York dataset (data/new_york_medium)
+# Shared Canal Street dataset (data/canal_street) and optional full NYC graphs
 # ---------------------------------------------------------------------------
 
-NYC_DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "new_york_medium"
+CANAL_STREET_DIR = Path(__file__).resolve().parents[1] / "data" / "canal_street"
 
 
-def _nyc_queries():
-    with (NYC_DATA_DIR / "queries.csv").open(newline="") as file:
+def _canal_street_queries():
+    if not CANAL_STREET_DIR.is_dir():
+        return []
+    with (CANAL_STREET_DIR / "queries.csv").open(newline="") as file:
         return list(csv.DictReader(file))
 
 
-@pytest.mark.parametrize("query", _nyc_queries(), ids=lambda q: "route-query-" + q["query_id"])
-def test_dijkstra_matches_shared_nyc_query(query):
-    """Dijkstra matches the pinned expanded New York route queries (offline)."""
+@pytest.mark.skipif(not CANAL_STREET_DIR.is_dir(), reason="data/canal_street not present")
+@pytest.mark.parametrize("query", _canal_street_queries(), ids=lambda q: "team-query-" + q["query_id"])
+def test_dijkstra_matches_shared_canal_street_query(query):
+    """Dijkstra returns the expected optimal route for each shared Canal Street query (offline)."""
     graph = nx.read_graphml(
-        NYC_DATA_DIR / "streets.graphml", node_type=int, force_multigraph=True
+        CANAL_STREET_DIR / "streets.graphml", node_type=int, force_multigraph=True
     )
     source, destination = int(query["source"]), int(query["target"])
 
@@ -301,3 +305,38 @@ def test_dijkstra_matches_shared_nyc_query(query):
         )
     )
     assert 1 <= result.nodes_explored <= graph.number_of_nodes()
+
+
+@pytest.mark.skipif(
+    not os.getenv("PATHFINDER_RUN_NYC"),
+    reason="Set PATHFINDER_RUN_NYC=1 to check Dijkstra on the full NYC small/medium/large graphs",
+)
+def test_dijkstra_new_york_all_sizes():
+    """Optional: Dijkstra matches NetworkX on every NYC graph size (downloads from Hugging Face)."""
+    from pathfinder.dao.map import NetworkXGraphDAO
+
+    lister = NetworkXGraphDAO(graph=nx.MultiDiGraph())  # empty graph: list files without loading one
+    filenames = lister.list_graphs("new_york")
+    assert filenames, "no GraphML files found for new_york"
+    rng = random.Random(0)
+
+    for filename in filenames:
+        graph = NetworkXGraphDAO(city="new_york", filename=filename).get_graph()
+        algorithm = Dijkstra(graph)
+        nodes = list(graph.nodes)
+
+        reachable_checked = 0
+        while reachable_checked < 5:
+            source, destination = rng.choice(nodes), rng.choice(nodes)
+            result = algorithm.find_shortest_path(source, destination)
+
+            if not nx.has_path(graph, source, destination):
+                assert result.path_found is False
+                assert math.isinf(result.total_distance)
+                continue
+
+            expected = nx.dijkstra_path_length(graph, source, destination, weight="length")
+            assert result.path_found, filename
+            assert result.total_distance == pytest.approx(expected, rel=1e-8, abs=1e-6), filename
+            assert all(graph.has_edge(u, v) for u, v in zip(result.path, result.path[1:])), filename
+            reachable_checked += 1

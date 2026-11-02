@@ -21,7 +21,7 @@
   "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
   "checks": "Graph directionality, counts, largest strongly connected component, query routes, and finite nonnegative road lengths validated.",
   "files_sha256": {
-    "queries.csv": "1a09d8cc4e33fcd260ef35dc4395a6e156e7436e45daff5f1065b0e2278257d7",
+    "queries.csv": "0bf76b06f5ad00c4eccfb5b8459a99cd681d91473065d6f363ac9fdea0e727dc",
     "streets.graphml": "4cf0680bcce4518c0e96e8edc2f71134d2f416ca012417c38b317921896b687b"
   }
 }
