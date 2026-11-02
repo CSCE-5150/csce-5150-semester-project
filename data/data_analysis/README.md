@@ -11,7 +11,7 @@ Exploratory data analysis of the [NYC DOT Traffic Speeds](https://data.cityofnew
 | `download_dot_speeds.py` | Downloads the data sample below from the NYC Open Data API |
 | `dot_speeds_sample.csv.gz` | Raw readings for four Monday–Sunday weeks of 2025, one per season (978,879 rows) |
 | `dot_segments.csv` | One row per road segment (124) with IDs and geometry |
-| `figures/` | Charts produced by the notebook, plus `dot_segments_map.html` (interactive map) |
+| `figures/` | Charts produced by the notebook, including `overlay_all_graphs.png`, plus `dot_segments_map.html` (interactive map) |
 | [`../../notebooks/nyc_dot_speeds_eda.ipynb`](../../notebooks/nyc_dot_speeds_eda.ipynb) | The full analysis |
 
 ## Reproducing
@@ -88,9 +88,14 @@ Spatial matching rule: a graph edge matches a DOT segment when at least 50% of t
 |---|---|---|---|---|
 | **Canal Street extract** (team graph) | 0 of 39 | 0% | 0 | ❌ **Invalid**: nearest DOT segment is 352 m away |
 | NYC small | 245 of 3,577 | 11.4% | 14 | ❌ Invalid for a network-wide overlay |
+| NYC medium (`data/new_york_medium`) | 692 of 34,248 | 3.2% | 34 | ❌ Invalid for a network-wide overlay |
 | NYC large | 1,485 of 122,668 | 2.4% | 93 | ❌ Invalid for a network-wide overlay |
 
-On the large NYC graph, about 98% of edges would get no DOT speed. Some matched edges are service or frontage roads beside expressways, so 2.4% is an upper bound.
+![Canal Street, NYC small, medium and large graphs: roads with DOT speed data in blue](figures/overlay_all_graphs.png)
+
+*Roads with DOT speed data are blue; all other graph roads are gray. No DOT road touches the Canal Street extract (nearest is 352 m away). On the NYC graphs, only expressways, bridges and tunnels get a DOT speed.*
+
+On the medium graph, DOT covers about a quarter of the highway (motorway/trunk) length but only 1% of all other roads. Several matched segments (12th Avenue, Westside Highway) never returned valid data in the sample weeks. On the large NYC graph, about 98% of edges would get no DOT speed. Some matched edges are service or frontage roads beside expressways, so 2.4% is an upper bound.
 
 ## Recommendation
 
