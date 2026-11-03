@@ -1,3 +1,7 @@
 # Keep checksummed dataset files identical across Git checkouts.
-/data/new_york_medium/*.csv text eol=lf
-/data/new_york_medium/*.graphml text eol=lf
+/data/canal_street/*.csv text eol=lf
+/data/canal_street/*.graphml text eol=lf
+
+# Keep checksummed dataset files identical across Git checkouts.
+# /data/new_york_medium/*.csv text eol=lf
+# /data/new_york_medium/*.graphml text eol=lf
