@@ -188,6 +188,27 @@ would still be needed for claims about scaling.
 Dataset source: InstructOSM / HBNU-NLP, © OpenStreetMap contributors, ODbL 1.0.
 See `data/canal_street/manifest.json` and the supplied dataset README for provenance.
 
+### Separate expanded New York experiment
+
+The expanded, bounded New York road graph is a separate dataset for broader
+route experiments and future NYC DOT integration. It does not replace or alter
+the Canal Street dataset, its tests, or its notebook. Its graph and route inputs
+are stored under `data/new_york_medium/`, with provenance and checksums in that
+directory's manifest.
+
+Use the separate notebook
+[`notebooks/new_york_medium_pathfinding_harness.ipynb`](notebooks/new_york_medium_pathfinding_harness.ipynb)
+and test file `tests/test_new_york_dataset.py` for this graph. The notebook
+defaults to query 3, a 1.20-mile route across Walker Street, Centre Street,
+Cleveland Place, Lafayette Street, Astor Place, and 4th Avenue. It plots the
+route on the road-network graph without a real-world map background.
+
+Run its offline dataset checks with:
+
+```sh
+poetry run pytest tests/test_new_york_dataset.py -q
+```
+
 `nodes_explored` counts distinct reachable vertices processed during relaxation
 (including sinks), rather than counting the same vertex again on every pass.
 Execution time includes input validation, distance initialization, relaxation,
@@ -292,4 +313,3 @@ These are **hypotheses**, not measured results.
 [NetworkX.org]: https://img.shields.io/badge/NetworkX-2C5BB4?style=for-the-badge
 [OSM-url]: https://www.openstreetmap.org/
 [OSM.org]: https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white
-

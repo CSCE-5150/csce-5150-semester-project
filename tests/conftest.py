@@ -42,6 +42,35 @@ def dao():
     return NetworkXGraphDAO(graph=graph)
 
 
+# Optional expanded New York dataset; Canal Street remains the default shared graph.
+@pytest.fixture(scope="session")
+def new_york_medium_dao():
+    data_dir = Path(__file__).resolve().parents[1] / "data" / "new_york_medium"
+    manifest = json.loads((data_dir / "manifest.json").read_text())
+
+    for filename, expected_hash in manifest["files_sha256"].items():
+        actual_hash = hashlib.sha256((data_dir / filename).read_bytes()).hexdigest()
+        if actual_hash != expected_hash:
+            raise ValueError(f"Expanded New York dataset checksum mismatch: {filename}")
+
+    graph = ox.load_graphml(data_dir / "streets.graphml")
+    graph.graph["crs"] = "EPSG:4326"
+
+    assert graph.is_directed() and graph.is_multigraph()
+    assert graph.number_of_nodes() == manifest["nodes"]
+    assert graph.number_of_edges() == manifest["directed_edges"]
+    assert len(max(nx.strongly_connected_components(graph), key=len)) == (
+        manifest["largest_strong_component_nodes"]
+    )
+
+    return NetworkXGraphDAO(graph=graph)
+
+
+@pytest.fixture(scope="session")
+def new_york_medium_graph(new_york_medium_dao) -> nx.Graph:
+    return new_york_medium_dao.get_graph()
+
+
 
 
 @pytest.fixture(scope="session")

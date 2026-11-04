@@ -7,29 +7,45 @@ class NetworkXGraphDAO:
 
     REPO_ID = "HBNU-NLP/InstructOSM"
 
-    def __init__(self, city: str = "new_york", filename: str | None = None, graph: nx.Graph | None = None):
+    def __init__(
+        self,
+        city: str = "new_york",
+        filename: str | None = None,
+        graph: nx.Graph | None = None,
+        scale: str | None = None,
+        revision: str | None = None,
+    ):
         self.api = HfApi()
         self.city = city
 
         if graph is not None:
             self.graph = graph
         else:
+            # Optional expanded New York support; defaults preserve the original loader behavior.
+            if filename is not None and scale is not None:
+                raise ValueError("Specify either filename or scale, not both")
+
             if filename is None:
-                graph_files = self.list_graphs(city)
+                graph_files = self.list_graphs(city, scale=scale, revision=revision)
 
                 if not graph_files:
-                    raise ValueError(
-                        f"No GraphML files found for {city}"
-                    )
+                    scale_description = f" at scale {scale}" if scale else ""
+                    raise ValueError(f"No GraphML files found for {city}{scale_description}")
 
                 filename = graph_files[0]
 
-            self.graph = self._load_graph(filename)
+            self.graph = self._load_graph(filename, revision=revision)
 
-    def list_graphs(self, city: str) -> list[str]:
+    def list_graphs(
+        self,
+        city: str,
+        scale: str | None = None,
+        revision: str | None = None,
+    ) -> list[str]:
         files = self.api.list_repo_files(
             repo_id=self.REPO_ID,
-            repo_type="dataset"
+            repo_type="dataset",
+            revision=revision,
         )
 
         return [
@@ -37,13 +53,15 @@ class NetworkXGraphDAO:
             for filename in files
             if filename.startswith(f"maps/{city}/")
             and filename.endswith(".graphml")
+            and (scale is None or filename.startswith(f"maps/{city}/{scale}/"))
         ]
 
-    def _load_graph(self, filename: str) -> nx.MultiDiGraph:
+    def _load_graph(self, filename: str, revision: str | None = None) -> nx.MultiDiGraph:
         path = hf_hub_download(
             repo_id=self.REPO_ID,
             filename=filename,
-            repo_type="dataset"
+            repo_type="dataset",
+            revision=revision,
         )
 
         return ox.load_graphml(path)
