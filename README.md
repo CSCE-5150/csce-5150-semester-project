@@ -243,6 +243,38 @@ Computes shortest-path distances from a source through repeated edge relaxation,
 - **Advantage:** Supports negative edge weights and detects reachable negative-weight cycles.
 - **Experiment note:** Real road lengths remain nonnegative; negative-weight cases will be tested separately using synthetic directed graphs.
 
+### Time-indexed traffic weights
+
+`pathfinder/model/traffic_weights.py` provides `TrafficObservation` and
+`apply_traffic_weights`. The function takes a graph, a target timestamp, a
+default speed in km/h, and timestamped speed, travel-time, or closure
+observations. It returns a weighted copy with `travel_time_s` values; the
+source graph remains unchanged. For each road it uses the latest observation
+at or before the requested time, falling back to the supplied default speed
+when no recent observation matches. Closed roads are removed from the copy so
+routes are recalculated around them.
+
+Pass that copy to `Dijkstra(graph, weight="travel_time_s")`,
+`AStar(graph, weight="travel_time_s")`, or
+`BellmanFord(graph, weight="travel_time_s")`. A* uses a zero heuristic for
+non-distance weights, preserving optimality. Existing callers continue to use
+`length` in meters. The observation model is independent of the upstream NYC
+DOT file schema; a small adapter will be needed when issue #13's data pipeline
+is ready. This currently computes a fixed-time snapshot and reruns the route
+search when the requested time changes.
+
+To compare a shortest-distance route with a fastest-time route on the bundled
+New York graph, run this from the project root:
+
+```sh
+python -m scripts.run_traffic_route --query 3
+```
+
+The script reads the graph's stored `speed_kmh` (or `travel_time_min`) values
+and prints both routes, their distance and estimated travel time, and whether
+the paths differ. These are static OSM-derived speed attributes, not
+timestamped NYC DOT observations.
+
 Here, `n` is the number of vertices and `m` is the number of edges. Auxiliary-space bounds exclude graph storage.
 
 ## Algorithm Comparison

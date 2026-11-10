@@ -1,4 +1,3 @@
-from huggingface_hub import HfApi, hf_hub_download
 import networkx as nx
 import osmnx as ox
 
@@ -15,7 +14,9 @@ class NetworkXGraphDAO:
         scale: str | None = None,
         revision: str | None = None,
     ):
-        self.api = HfApi()
+        # The bundled local graphs do not need the Hugging Face client. Load it
+        # only when a remote graph listing or download is requested.
+        self.api = None
         self.city = city
 
         if graph is not None:
@@ -42,6 +43,15 @@ class NetworkXGraphDAO:
         scale: str | None = None,
         revision: str | None = None,
     ) -> list[str]:
+        if self.api is None:
+            try:
+                from huggingface_hub import HfApi
+            except ModuleNotFoundError as exc:
+                raise ImportError(
+                    "Remote graph loading requires the 'huggingface-hub' package"
+                ) from exc
+            self.api = HfApi()
+
         files = self.api.list_repo_files(
             repo_id=self.REPO_ID,
             repo_type="dataset",
@@ -57,6 +67,13 @@ class NetworkXGraphDAO:
         ]
 
     def _load_graph(self, filename: str, revision: str | None = None) -> nx.MultiDiGraph:
+        try:
+            from huggingface_hub import hf_hub_download
+        except ModuleNotFoundError as exc:
+            raise ImportError(
+                "Remote graph loading requires the 'huggingface-hub' package"
+            ) from exc
+
         path = hf_hub_download(
             repo_id=self.REPO_ID,
             filename=filename,
