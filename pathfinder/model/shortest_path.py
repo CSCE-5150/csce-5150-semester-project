@@ -21,8 +21,9 @@ class PathfindingAlgorithm(ABC):
 
 class AStar(PathfindingAlgorithm):
 
-    def __init__(self, graph: nx.Graph):
+    def __init__(self, graph: nx.Graph, weight: str = "length"):
         super().__init__(graph)
+        self.weight = weight
 
     @staticmethod
     def haversine(
@@ -71,6 +72,12 @@ class AStar(PathfindingAlgorithm):
 
         node_data = self.graph.nodes[node]
         destination_data = self.graph.nodes[destination]
+
+        # The geographic heuristic is in meters and is only a valid lower
+        # bound for the default distance weight. For other cost units, use
+        # Dijkstra-equivalent A* unless a suitable heuristic is added.
+        if self.weight != "length":
+            return 0.0
 
         required = ("x", "y")
 
@@ -132,12 +139,9 @@ class AStar(PathfindingAlgorithm):
             )
 
         if self.graph.is_multigraph():
-            edge_weights = [
-                data.get("length")
-                for data in edge_data.values()
-            ]
+            edge_weights = [data.get(self.weight) for data in edge_data.values()]
         else:
-            edge_weights = [edge_data.get("length")]
+            edge_weights = [edge_data.get(self.weight)]
 
         weights = []
 
@@ -147,19 +151,19 @@ class AStar(PathfindingAlgorithm):
                     or isinstance(value, bool)
             ):
                 raise ValueError(
-                    f"Invalid edge length: {value}"
+                    f"Invalid edge weight '{self.weight}': {value}"
                 )
 
             try:
                 weight = float(value)
             except (TypeError, ValueError) as exc:
                 raise ValueError(
-                    f"Invalid edge length: {value}"
+                    f"Invalid edge weight '{self.weight}': {value}"
                 ) from exc
 
             if not math.isfinite(weight) or weight < 0:
                 raise ValueError(
-                    "A* requires finite, nonnegative edge weights."
+                    f"A* requires finite, nonnegative '{self.weight}' weights."
                 )
 
             weights.append(weight)
@@ -413,13 +417,17 @@ class Dijkstra(PathfindingAlgorithm):
 
 
 class BellmanFord(PathfindingAlgorithm):
-    """Edge-pass Bellman-Ford for finite, nonnegative road lengths in meters.
+    """Edge-pass Bellman-Ford for finite, nonnegative road weights.
 
     Graph, DiGraph, MultiGraph and MultiDiGraph inputs are supported. Each
     parallel edge is considered, and directed adjacency preserves one-way roads.
     No edge-list copy is made: auxiliary storage is O(n). Distances are computed
     from the source to all reachable nodes before reconstructing one target path.
     """
+
+    def __init__(self, graph: nx.Graph, weight: str = "length"):
+        super().__init__(graph)
+        self.weight = weight
 
     def find_shortest_path(self, source: int, destination: int) -> PathResult:
         started = perf_counter()
@@ -428,21 +436,21 @@ class BellmanFord(PathfindingAlgorithm):
             if node not in graph:
                 raise nx.NodeNotFound(f"Node {node!r} is not in the graph")
 
-        # Do not silently use NetworkX's default weight of 1 for missing lengths.
+        # Do not silently use NetworkX's default weight of 1 for missing costs.
         for u, v, data in graph.edges(data=True):
             try:
-                length = float(data["length"])
+                length = float(data[self.weight])
             except (KeyError, TypeError, ValueError, OverflowError) as exc:
                 raise ValueError(
-                    f"Road {u!r} -> {v!r} needs a numeric 'length' in meters"
+                    f"Road {u!r} -> {v!r} needs a numeric '{self.weight}' weight"
                 ) from exc
             if (
-                isinstance(data["length"], bool)
+                isinstance(data[self.weight], bool)
                 or not math.isfinite(length)
                 or length < 0
             ):
                 raise ValueError(
-                    f"Road {u!r} -> {v!r} needs a finite nonnegative 'length'"
+                f"Road {u!r} -> {v!r} needs a finite nonnegative '{self.weight}' weight"
                 )
 
         distances = dict.fromkeys(graph, math.inf)
@@ -464,7 +472,7 @@ class BellmanFord(PathfindingAlgorithm):
                     for v, edge_data in neighbors.items():
                         roads = edge_data.values() if multigraph else (edge_data,)
                         for road in roads:
-                            candidate = distances[u] + float(road["length"])
+                            candidate = distances[u] + float(road[self.weight])
                             if not math.isfinite(candidate):
                                 raise OverflowError(
                                     "Accumulated road distance exceeds float range"
